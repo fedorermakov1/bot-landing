@@ -78,8 +78,8 @@ footer{margin-top:32px}
 <footer class="note">Учебный проект: услуга вымышленная. Не вводите настоящие личные данные.</footer>
 </main>
 <script>
-// Сюда вставить адрес веб-приложения Google Apps Script (шаг 3)
-const ENDPOINT = "";
+// Адрес веб-приложения Google Apps Script
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbyDmfmtm7QQDbmhZprph2H4OKdLNxBlIgguUtx_Vxy_Ho2lHhB8xwgA_fo62X23b49L/exec";
 
 const form = document.getElementById("lead");
 const out = document.getElementById("status");
@@ -100,7 +100,7 @@ form.addEventListener("submit", async (e) => {
     const answer = await res.json();
     if (!answer.ok) throw new Error();
     form.reset();
-    out.textContent = "Приняли. Ответим в течение часа.";
+    out.textContent = "Приняли. Ответим в течение часа. (" + ((Date.now() - Date.parse(data.sent_at)) / 1000).toFixed(1) + " с)";
   } catch (err) {
     out.textContent = "Не получилось отправить. Попробуйте ещё раз.";
   } finally {
