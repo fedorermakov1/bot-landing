@@ -8,6 +8,7 @@
 <style>
 :root{--bg:#0f1216;--card:#181d24;--line:#2a313b;--text:#e9edf2;--muted:#9aa5b3;--accent:#c6f432}
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 "Golos Text",system-ui,sans-serif}
 main{max-width:1040px;margin:0 auto;padding:32px 20px 48px}
 h1{font-size:clamp(30px,5vw,50px);line-height:1.1;margin:0 0 16px;font-weight:800}
@@ -65,10 +66,11 @@ footer{margin-top:32px}
       <label for="name">Как вас зовут</label>
       <input id="name" name="name" required maxlength="80" autocomplete="name">
       <label for="contact">Телефон или Telegram</label>
-      <input id="contact" name="contact" required maxlength="80">
+      <input id="contact" name="contact" required maxlength="80" placeholder="@username или номер телефона">
       <label for="about">Чем занимаетесь</label>
-      <textarea id="about" name="about" rows="3" required maxlength="600"></textarea>
+      <textarea id="about" name="about" rows="3" required maxlength="600" placeholder="Например: салон красоты, 2 мастера"></textarea>
       <button class="btn" type="submit">Отправить заявку</button>
+      <p class="note">Ответим в течение часа. Пример вашего бота покажем за 1 рабочий день.</p>
       <p id="status" role="status"></p>
     </form>
   </div>
