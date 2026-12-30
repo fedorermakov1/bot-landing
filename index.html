@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telegram-бот для малого бизнеса за 5 дней (учебный проект)</title>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1216;--card:#181d24;--line:#2a313b;--text:#e9edf2;--muted:#9aa5b3;--accent:#c6f432}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 "Golos Text",system-ui,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:32px 20px 48px}
+h1{font-size:clamp(30px,5vw,50px);line-height:1.1;margin:0 0 16px;font-weight:800}
+h2{font-size:22px;margin:0 0 12px}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center}
+.muted{color:var(--muted)}
+.btn{display:inline-block;background:var(--accent);color:#10140a;font:600 17px "Golos Text",system-ui,sans-serif;border:0;border-radius:10px;padding:14px 22px;cursor:pointer;text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.msg{max-width:85%;padding:10px 14px;border-radius:14px;margin:8px 0;background:#232a33;font-size:15px}
+.me{margin-left:auto;background:#2f3b4d}
+.note{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:40px}
+ul{padding-left:20px;margin:0}
+li{margin:8px 0}
+label{display:block;margin:12px 0 4px;font-size:14px;color:var(--muted)}
+input,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}
+form .btn{margin-top:16px;width:100%}
+#status{margin:12px 0 0;min-height:1.5em}
+footer{margin-top:32px}
+@media (max-width:760px){.hero,.grid{grid-template-columns:1fr;gap:20px}}
+</style>
+</head>
+<body>
+<main>
+<section class="hero">
+  <div>
+    <h1>Telegram-бот для малого бизнеса за 5&nbsp;дней</h1>
+    <p>Салонам, мастерским, репетиторам и небольшим магазинам, где клиентам отвечает сам владелец.</p>
+    <p class="muted">Вы заняты работой, сообщение висит без ответа, а клиент пишет другому.</p>
+    <a class="btn" href="#form">Оставить заявку</a>
+  </div>
+  <div class="card" aria-label="Пример переписки клиента с ботом">
+    <div class="note">Пример: бот салона, вечер, мастер занят</div>
+    <div class="msg me">Сколько стоит стрижка и когда вы работаете?</div>
+    <div class="msg">Стрижка от 30 BYN. Работаем с 10:00 до 20:00. Записать вас?</div>
+    <div class="msg me">Да. Анна, завтра после 17:00</div>
+    <div class="msg">Приняли, мастер подтвердит время.</div>
+    <div class="msg" style="border:1px solid var(--line)"><b>Владельцу:</b> новая заявка: Анна, завтра после 17:00</div>
+  </div>
+</section>
+
+<section class="grid">
+  <div class="card">
+    <h2>Что вы получите</h2>
+    <ul>
+      <li>Ответы на частые вопросы круглосуточно: цены, адрес, часы работы.</li>
+      <li>Приём заявки: имя, контакт, что нужно.</li>
+      <li>Заявку сразу в ваш Telegram.</li>
+    </ul>
+    <p>Напишите, чем занимаетесь, и за 1 рабочий день мы покажем, что сможет ваш бот.</p>
+  </div>
+  <div class="card" id="form">
+    <h2>Заявка</h2>
+    <form id="lead">
+      <label for="name">Как вас зовут</label>
+      <input id="name" name="name" required maxlength="80" autocomplete="name">
+      <label for="contact">Телефон или Telegram</label>
+      <input id="contact" name="contact" required maxlength="80">
+      <label for="about">Чем занимаетесь</label>
+      <textarea id="about" name="about" rows="3" required maxlength="600"></textarea>
+      <button class="btn" type="submit">Отправить заявку</button>
+      <p id="status" role="status"></p>
+    </form>
+  </div>
+</section>
+<footer class="note">Учебный проект: услуга вымышленная. Не вводите настоящие личные данные.</footer>
+</main>
+<script>
+// Сюда вставить адрес веб-приложения Google Apps Script (шаг 3)
+const ENDPOINT = "";
+
+const form = document.getElementById("lead");
+const out = document.getElementById("status");
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!ENDPOINT) { out.textContent = "Приём заявок ещё не подключён, заявка не отправлена."; return; }
+  const q = new URLSearchParams(location.search);
+  const data = Object.fromEntries(new FormData(form));
+  for (const k of ["utm_source", "utm_medium", "utm_campaign"]) data[k] = q.get(k) || "";
+  data.page = location.origin + location.pathname;
+  data.referrer = document.referrer;
+  data.sent_at = new Date().toISOString();
+  const btn = form.querySelector("button");
+  btn.disabled = true;
+  out.textContent = "Отправляем…";
+  try {
+    const res = await fetch(ENDPOINT, { method: "POST", body: JSON.stringify(data) });
+    const answer = await res.json();
+    if (!answer.ok) throw new Error();
+    form.reset();
+    out.textContent = "Приняли. Ответим в течение часа.";
+  } catch (err) {
+    out.textContent = "Не получилось отправить. Попробуйте ещё раз.";
+  } finally {
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
